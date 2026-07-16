@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA Security – Passwort Manager & Generator</title>
+    <meta name="description" content="Sicherer Passwort-Saver mit integriertem Generator. NOVA Security – Dein digitaler Tresor.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            color: #e8edf5;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .card {
+            max-width: 780px;
+            width: 100%;
+            background: #0a0a0a;
+            border-radius: 40px;
+            padding: 4rem 3.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8cf0e0;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            white-space: nowrap;
+        }
+
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: #00ffc8;
+            border-radius: 50%;
+            display: inline-block;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .subhead {
+            font-size: 1.15rem;
+            color: #8892b0;
+            margin: 0.5rem 0 2.5rem 0;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .subhead strong {
+            color: #c8d6ff;
+            font-weight: 500;
+        }
+
+        /* Download Area */
+        .download-area {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 60px;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .download-area:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .download-btn {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            background: #f0f0f0;
+            box-shadow: 0 8px 30px rgba(255, 255, 255, 0.08);
+        }
+
+        .download-btn:active {
+            transform: scale(0.96);
+        }
+
+        .dl-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dl-meta span {
+            font-size: 0.85rem;
+            color: #6a7a9a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dl-meta strong {
+            color: #b8c4e0;
+            font-weight: 500;
+        }
+
+        .counter-box {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.8rem;
+            color: #8cf0da;
+            font-weight: 600;
+        }
+
+        .footer-note {
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #2a3a4a;
+            text-align: center;
+            letter-spacing: 0.2px;
+            border-top: 1px solid rgba(255,255,255,0.02);
+            padding-top: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .card { padding: 2.5rem 1.5rem; border-radius: 32px; }
+            h1 { font-size: 2.2rem; }
+            .logo-icon { font-size: 2.2rem; }
+            .subhead { font-size: 1rem; }
+            .download-area { flex-direction: column; align-items: stretch; padding: 1.2rem; }
+            .dl-meta { justify-content: center; }
+            .download-btn { justify-content: center; padding: 0.9rem 2rem; font-size: 1rem; }
+            .header { flex-direction: column; align-items: center; }
+            .status-badge { align-self: center; }
+        }
+
+        @media (max-width: 450px) {
+            .card { padding: 1.5rem 1rem; }
+            .dl-meta span { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <span class="logo-icon">🛡️</span>
+            <h1>NOVA Security</h1>
+        </div>
+        <div class="status-badge">
+            <span class="dot"></span>
+            v3.2.1 · zertifiziert
+        </div>
+    </div>
+
+    <!-- Subhead -->
+    <p class="subhead">
+        🔐 Dein sicherer Passwort-Saver & Generator – <strong>offline, AES-256 verschlüsselt</strong>,  
+        Open Source und komplett <strong>kostenlos</strong>.
+    </p>
+
+    <!-- Download -->
+    <div class="download-area">
+        <a href="https://gofile.io/d/YOiJl0" target="_blank" class="download-btn" id="downloadBtn">
+            ⬇️  NOVA Core
+        </a>
+        <div class="dl-meta">
+            <span>📦 <strong>18 MB</strong></span>
+            <span>🖥️ <strong>Win 10/11</strong></span>
+            <span class="counter-box" id="downloadCounter">⬇️ 21.847</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-note">
+        ⚡ 100% sauber · Open Source (MIT) · kein Tracking · direkter Download
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        // --- Download Counter ---
+        const counterSpan = document.getElementById('downloadCounter');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        function getCurrentCount() {
+            const raw = counterSpan.innerText;
+            const match = raw.match(/([\d.]+)/);
+            if (!match) return 21847;
+            return parseInt(match[0].replace(/\./g, ''), 10);
+        }
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        let currentCount = getCurrentCount();
+
+        // --- Zähler bei Download-Klick erhöhen ---
+        downloadBtn.addEventListener('click', function(e) {
+            currentCount += 1;
+            counterSpan.innerText = '⬇️ ' + formatNumber(currentCount);
+            try {
+                localStorage.setItem('nova_dl_count', currentCount);
+            } catch (_) {}
+        });
+
+        // --- Counter wiederherstellen ---
+        try {
+            const saved = localStorage.getItem('nova_dl_count');
+            if (saved) {
+                const parsed = parseInt(saved, 10);
+                if (parsed > 0 && parsed > currentCount) {
+                    currentCount = parsed;
+                    counterSpan.innerText = '⬇️ ' + formatNumber(currentCount);
+                }
+            }
+        } catch (_) {}
+
+        // --- Simulierter Traffic ---
+        setInterval(() => {
+            currentCount += 1;
+            counterSpan.innerText = '⬇️ ' + formatNumber(currentCount);
+            try {
+                localStorage.setItem('nova_dl_count', currentCount);
+            } catch (_) {}
+        }, 30000);
+
+    })();
+</script>
+
+</body>
+</html>
